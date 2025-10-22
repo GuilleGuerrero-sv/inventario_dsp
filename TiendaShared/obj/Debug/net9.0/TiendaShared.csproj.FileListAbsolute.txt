@@ -1,0 +1,11 @@
+E:\INVENTARIO_EFCORE\TiendaShared\bin\Debug\net9.0\TiendaShared.deps.json
+E:\INVENTARIO_EFCORE\TiendaShared\bin\Debug\net9.0\TiendaShared.dll
+E:\INVENTARIO_EFCORE\TiendaShared\bin\Debug\net9.0\TiendaShared.pdb
+E:\INVENTARIO_EFCORE\TiendaShared\obj\Debug\net9.0\TiendaShared.GeneratedMSBuildEditorConfig.editorconfig
+E:\INVENTARIO_EFCORE\TiendaShared\obj\Debug\net9.0\TiendaShared.AssemblyInfoInputs.cache
+E:\INVENTARIO_EFCORE\TiendaShared\obj\Debug\net9.0\TiendaShared.AssemblyInfo.cs
+E:\INVENTARIO_EFCORE\TiendaShared\obj\Debug\net9.0\TiendaShared.csproj.CoreCompileInputs.cache
+E:\INVENTARIO_EFCORE\TiendaShared\obj\Debug\net9.0\TiendaShared.dll
+E:\INVENTARIO_EFCORE\TiendaShared\obj\Debug\net9.0\refint\TiendaShared.dll
+E:\INVENTARIO_EFCORE\TiendaShared\obj\Debug\net9.0\TiendaShared.pdb
+E:\INVENTARIO_EFCORE\TiendaShared\obj\Debug\net9.0\ref\TiendaShared.dll

@@ -1,0 +1,225 @@
+﻿@{
+    ViewData["Title"] = "Tienda de Productos";
+}
+
+<!-- ========================================= -->
+<!-- Incluir Bootstrap desde CDN -->
+<!-- ========================================= -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container py-5">
+
+    <h1 class="text-center mb-5" style="color:#A50044;">@ViewData["Title"]</h1>
+
+   
+
+    <!-- ========================================= -->
+    <!-- SECCIÓN 1: Tabla de productos -->
+    <!-- ========================================= -->
+    <div class="mb-5">
+        <h2 class="mb-3" style="color:#FFC627;">Lista de Productos</h2>
+        <div class="table-responsive">
+            <table class="table table-dark table-striped table-bordered" id="productosTable">
+                <thead class="table-danger" style="background-color:#A50044;">
+                    <tr>
+                        <th>Id</th>
+                        <th>Nombre</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Filas generadas dinámicamente por JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <hr class="border-warning mb-5" />
+
+    <!-- ========================================= -->
+    <!-- Mensajes generales de éxito/error -->
+    <!-- ========================================= -->
+    <div id="mensaje" class="alert d-none" role="alert"></div>
+
+    <!-- ========================================= -->
+    <!-- SECCIÓN 2: Formulario para agregar producto -->
+    <!-- ========================================= -->
+    <div class="mb-5">
+        <h2 class="mb-3" style="color:#FFC627;">Agregar Producto</h2>
+        <form id="productoForm" class="p-4 border rounded-3" style="background-color:#A50044;">
+            <!-- Nombre -->
+            <div class="mb-3">
+                <label for="nombre" class="form-label text-warning">Nombre:</label>
+                <input type="text" id="nombre" class="form-control" required>
+                <div id="errorNombre" class="text-danger mt-1 small"></div>
+            </div>
+
+            <!-- Precio -->
+            <div class="mb-3">
+                <label for="precio" class="form-label text-warning">Precio:</label>
+                <input type="number" step="0.01" id="precio" class="form-control" required>
+                <div id="errorPrecio" class="text-danger mt-1 small"></div>
+            </div>
+
+            <!-- Stock -->
+            <div class="mb-3">
+                <label for="stock" class="form-label text-warning">Stock:</label>
+                <input type="number" id="stock" class="form-control" required>
+                <div id="errorStock" class="text-danger mt-1 small"></div>
+            </div>
+
+            <button type="submit" class="btn btn-warning text-dark fw-bold">Agregar</button>
+        </form>
+    </div>
+
+    <hr class="border-warning mb-5" />
+
+    <!-- ========================================= -->
+    <!-- SECCIÓN 3: Consulta por ID -->
+    <!-- ========================================= -->
+    <div class="mb-5">
+        <h2 class="mb-3" style="color:#FFC627;">Consultar Producto por Id</h2>
+        <div class="input-group mb-3">
+            <input type="number" id="consultaId" class="form-control" placeholder="Ingrese ID">
+            <button class="btn btn-warning text-dark fw-bold" type="button" onclick="consultarProducto()">Consultar</button>
+        </div>
+        <div id="resultadoConsulta" class="p-3 border rounded" style="background-color:#A50044;"></div>
+    </div>
+
+</div>
+
+<!-- ========================================= -->
+<!-- SECCIÓN 4: Scripts JS -->
+<!-- ========================================= -->
+<script>
+    const apiBase = "http://localhost:5150/api/productos";
+
+    // ===============================
+    // Función para mostrar mensajes globales
+    // ===============================
+    function mostrarMensaje(texto, tipo) {
+        const mensajeDiv = document.getElementById("mensaje");
+        mensajeDiv.textContent = texto;
+        mensajeDiv.className = `alert alert-${tipo}`;
+        mensajeDiv.classList.remove("d-none");
+        setTimeout(() => mensajeDiv.classList.add("d-none"), 3000);
+    }
+
+    // ===============================
+    // Mostrar errores junto a cada campo
+    // ===============================
+    function mostrarErroresCampos(errores) {
+        document.getElementById("errorNombre").textContent = errores.nombre || "";
+        document.getElementById("errorPrecio").textContent = errores.precio || "";
+        document.getElementById("errorStock").textContent = errores.stock || "";
+    }
+
+    // ===============================
+    // Limpiar formulario y errores
+    // ===============================
+    function limpiarFormulario() {
+        document.getElementById("nombre").value = "";
+        document.getElementById("precio").value = "";
+        document.getElementById("stock").value = "";
+        mostrarErroresCampos({}); // Limpiar errores
+    }
+
+    // ===============================
+    // Cargar productos en la tabla
+    // ===============================
+    async function cargarProductos() {
+        try {
+            const response = await fetch(apiBase);
+            const productos = await response.json();
+            const tbody = document.querySelector("#productosTable tbody");
+            tbody.innerHTML = "";
+            productos.forEach(p => {
+                const row = `<tr>
+                    <td>${p.id}</td>
+                    <td>${p.nombre}</td>
+                    <td>${p.precio}</td>
+                    <td>${p.stock}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        } catch (error) {
+            console.error("Error cargando productos:", error);
+            mostrarMensaje("Error cargando productos", "danger");
+        }
+    }
+
+    // ===============================
+    // Agregar un nuevo producto
+    // ===============================
+    document.getElementById("productoForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        const boton = e.target.querySelector("button[type='submit']");
+        boton.disabled = true; // Bloquear botón mientras se procesa
+
+        // Limpiar errores previos
+        mostrarErroresCampos({});
+
+        const nuevoProducto = {
+            nombre: document.getElementById("nombre").value,
+            precio: parseFloat(document.getElementById("precio").value),
+            stock: parseInt(document.getElementById("stock").value)
+        };
+
+        try {
+            const response = await fetch(apiBase, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(nuevoProducto)
+            });
+
+            if (response.ok) {
+                mostrarMensaje("Producto agregado con éxito", "success");
+                limpiarFormulario();
+                cargarProductos();
+            } else {
+                const errorData = await response.json();
+                const errores = errorData.errors || {}; // errores de ModelState
+                mostrarErroresCampos(errores);
+                mostrarMensaje("Corrija los errores en el formulario", "danger");
+            }
+        } catch (error) {
+            console.error("Error agregando producto:", error);
+            mostrarMensaje("Error conectando con el servidor", "danger");
+        } finally {
+            boton.disabled = false; // desbloquear botón
+        }
+    });
+
+    // ===============================
+    // Consultar producto por ID
+    // ===============================
+    async function consultarProducto() {
+        const id = document.getElementById("consultaId").value;
+        if (!id) return mostrarMensaje("Ingrese un ID válido", "danger");
+
+        try {
+            const response = await fetch(`${apiBase}/${id}`);
+            if (response.ok) {
+                const producto = await response.json();
+                document.getElementById("resultadoConsulta").innerHTML = `
+                    <p><strong>Id:</strong> ${producto.id}</p>
+                    <p><strong>Nombre:</strong> ${producto.nombre}</p>
+                    <p><strong>Precio:</strong> ${producto.precio}</p>
+                    <p><strong>Stock:</strong> ${producto.stock}</p>
+                `;
+            } else {
+                document.getElementById("resultadoConsulta").innerHTML = "<p>Producto no encontrado</p>";
+            }
+        } catch (error) {
+            console.error("Error consultando producto:", error);
+            document.getElementById("resultadoConsulta").innerHTML = "<p>Error conectando con el servidor</p>";
+        }
+    }
+
+    // ===============================
+    // Cargar productos al abrir la página
+    // ===============================
+    cargarProductos();
+</script>
